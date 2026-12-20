@@ -1,5 +1,0 @@
-state/
-.packages/
-__pycache__/
-*.py[cod]
-.pytest_cache/
