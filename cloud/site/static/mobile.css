@@ -1,0 +1,78 @@
+.topbar .engine-btn.stopped:disabled { color: #a0a0a0; background: #111; border-color: #282828; cursor: default; }
+.video-center #toast { margin: 8px 0 0; flex: 0 0 auto; }
+.zalo-actions .zalo-open { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.cam-row .cam-info { border: 0; padding: 5px 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.cam-row .cam-info:focus-visible { outline: 1px solid #ddd; outline-offset: 2px; }
+.web-camera-form { display: grid; gap: 10px; }
+.web-camera-form .modal-input { width: 100%; min-height: 44px; padding: 0 12px; color: #eee; border: 1px solid #292929; border-radius: 7px; background: #151515; font-size: 14px; }
+.web-camera-form .modal-input:focus-visible { border-color: #777; outline: none; }
+.web-camera-form .imou-glass-action { justify-self: center; }
+.camera-tile .remote-frame,
+.camera-tile .remote-stream { width: 100%; height: 100%; display: block; object-fit: cover; }
+.camera-tile .remote-stream { pointer-events: none; }
+.camera-tile .remote-pose { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+@media (max-width: 760px) {
+  .topbar { padding: max(8px, env(safe-area-inset-top)) 12px 8px; gap: 2px 8px; }
+  .topbar-actions { flex: 0 0 auto; gap: 4px; }
+  .topbar-actions .chip { min-height: 42px; padding: 0 9px; font-size: 12px; }
+  .topbar-status { margin: 0; padding-bottom: 4px; gap: 10px; }
+  .brand { font-size: 13px; gap: 5px; }
+  .brand-mark { width: 21px; height: 21px; }
+  .account-menu { top: calc(100% + 6px); right: 0; width: min(275px, calc(100vw - 26px)); }
+  .account-menu button, .panel-title button, .connection-tabs button { min-height: 40px; }
+
+  .cockpit { padding: 10px 12px; gap: 12px; }
+  .cockpit > .video-center,
+  .cockpit #camera-grid,
+  .cockpit #camera-grid.single { min-height: 0; }
+  .cockpit #camera-grid { display: grid; gap: 8px; }
+  .cockpit #camera-grid.single .camera-tile.selected,
+  .cockpit #camera-grid.single .connect-state { width: 100%; max-width: none; }
+  .cockpit #camera-grid .camera-tile,
+  .cockpit #camera-grid .connect-state { height: auto; aspect-ratio: 16 / 9; }
+  .cockpit #camera-grid.dense:not(.single) { grid-template-columns: 1fr; }
+  .rail-left, .rail-right { gap: 10px; }
+  .rail-left > .panel, .rail-right > .panel { padding: 12px; min-height: 0; }
+  .rail-left > .panel:first-child, .rail-right > .panel:first-child { flex: 0 1 auto; }
+  .cam-row { padding-right: 88px; }
+  .cam-row .cam-actions { opacity: 1; width: auto; height: auto; top: 50%; transform: translateY(-50%); }
+  .cam-action-btn { min-width: 38px; min-height: 38px; padding: 11px; }
+  .bottom-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .bottom-nav .nav-item { min-height: 48px; }
+  .media-button { min-width: 38px; min-height: 38px; }
+  .video-controls { padding: 14px 10px 8px; }
+  .video-seek { min-height: 24px; }
+
+  .modal-overlay { padding: 10px; }
+  .modal, .settings-modal, .zalo-link-dialog { width: 100%; max-height: calc(100dvh - 20px); }
+  .modal, .zalo-link-dialog { overflow: auto; overscroll-behavior: contain; }
+  .modal-close { min-width: 42px; min-height: 42px; }
+  .settings-header { min-height: 50px; }
+  .settings-modal { height: min(700px, calc(100dvh - 20px)); }
+  .settings-body { min-height: 0; }
+  .settings-sidebar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: none; padding: 8px 10px; }
+  .settings-tab-btn { min-height: 40px; width: 100%; white-space: normal; text-align: left; }
+  .settings-content { padding: 14px; }
+  .settings-footer { gap: 6px; padding: 8px; }
+  .settings-footer button { min-height: 42px; }
+  .setting-card { padding: 12px; }
+  .setting-card .toggle-row { min-height: 40px; }
+  .preset-chips { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .preset-chips .chip:nth-child(n) { width: 100%; min-height: 34px; }
+  .qr-viewport { width: min(220px, 100%, 43dvh); height: auto; aspect-ratio: 1; }
+  .qr-upload { width: min(260px, 100%); min-height: 44px; margin-top: 14px; }
+  .zalo-qr { width: min(220px, 100%, 45dvh); height: auto; aspect-ratio: 1; }
+  .zalo-qr svg { display: block; width: 100%; height: auto; }
+  .linked-recipient { flex-wrap: wrap; }
+  .linked-recipient strong { overflow-wrap: anywhere; }
+  .video-options-menu button, .video-options-menu a { min-height: 38px; }
+  .modal input:not([type="range"]):not([type="checkbox"]),
+  .settings-modal input:not([type="range"]):not([type="checkbox"]) { font-size: 16px; }
+}
+
+@media (max-width: 380px) {
+  .topbar-actions .chip { padding-inline: 8px; }
+  .topbar-actions .chip > svg { display: none; }
+  .settings-footer .settings-reset { font-size: 10px; }
+}

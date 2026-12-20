@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+  <title>FallGuard — camera shield</title>
+  <rect width="128" height="128" rx="24" fill="#090909"/>
+  <g fill="#fff" transform="translate(-6.4 -4.2) scale(1.1)">
+    <path fill-rule="evenodd" d="M64 11C77 20 90 24 104 25V62C104 83 88 100 64 113C40 97 24 82 24 62V25C40 24 51 20 64 11ZM64 17C51 25 38 28 29 29V62C29 80 43 95 64 107C86 93 99 79 99 62V29C85 28 76 24 64 17Z"/>
+    <path fill-rule="evenodd" d="M64 21C74 27 84 30 95 32V62C95 77 82 91 64 102C46 90 33 77 33 62V32C45 30 55 26 64 21ZM47 43H53L56 39C57 37.5 58 37 60 37H69C71 37 72 38 73 39.5L75 43H81C84.3 43 87 45.7 87 49V70C87 73.3 84.3 76 81 76H47C43.7 76 41 73.3 41 70V49C41 45.7 43.7 43 47 43Z"/>
+    <circle cx="64" cy="60" r="10.2" fill="none" stroke="#fff" stroke-width="3.4"/>
+    <rect x="75.5" y="46.6" width="7.5" height="3.7" rx="1.4"/>
+  </g>
+</svg>

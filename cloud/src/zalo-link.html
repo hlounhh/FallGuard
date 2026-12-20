@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="vi">
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Liên kết Zalo · FallGuard</title>
+	<style>
+		[hidden] {
+			display: none !important;
+		}
+		* {
+			box-sizing: border-box;
+		}
+		body {
+			margin: 0;
+			min-height: 100svh;
+			padding: 24px;
+			background: #0b0b0b;
+			color: #eee;
+			font: 14px/1.6 system-ui;
+			display: grid;
+			place-items: center;
+		}
+		main {
+			width: min(100%, 340px);
+		}
+		h1 {
+			margin: 0 0 22px;
+			text-align: center;
+			font-size: 21px;
+			font-weight: 650;
+		}
+		button,
+		a {
+			display: block;
+			width: 100%;
+			padding: 12px 16px;
+			border: 1px solid #444;
+			border-radius: 10px;
+			background: #eee;
+			color: #111;
+			text-align: center;
+			font: 600 14px system-ui;
+			text-decoration: none;
+			cursor: pointer;
+		}
+		button:disabled {
+			opacity: 0.45;
+			cursor: default;
+		}
+		a {
+			margin-top: 12px;
+			background: #191919;
+			color: #eee;
+		}
+		.notice {
+			display: flex;
+			gap: 12px;
+			margin: 18px 0 0;
+			padding: 16px;
+			border: 1px solid #4caf6d;
+			border-radius: 12px;
+			background: #142119;
+			box-shadow: 0 0 0 1px #4caf6d16;
+		}
+		.notice svg {
+			width: 22px;
+			height: 22px;
+			flex: none;
+			color: #66ce8c;
+			margin-top: 2px;
+		}
+		.notice strong {
+			display: block;
+			font-size: 15px;
+			color: #e0f7e7;
+			margin-bottom: 4px;
+		}
+		.notice p {
+			margin: 0;
+			color: #c7d8cd;
+			font-size: 14px;
+			line-height: 1.65;
+		}
+		.notice[data-tone="warning"] {
+			border-color: #777;
+			background: #1c1c1c;
+			box-shadow: none;
+		}
+		.notice[data-tone="warning"] svg {
+			display: none;
+		}
+		textarea {
+			width: 100%;
+			margin-top: 14px;
+			min-height: 72px;
+			padding: 12px;
+			border: 1px solid #555;
+			border-radius: 8px;
+			background: #191919;
+			color: #eee;
+			font: 14px monospace;
+			resize: none;
+		}
+	</style>
+	<main>
+		<h1>Liên kết Zalo</h1>
+		<button id="confirm">Xác nhận và mở Zalo</button>
+		<div id="status" class="notice" role="status" aria-live="polite" hidden>
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				aria-hidden="true"
+			>
+				<circle cx="12" cy="12" r="9" />
+				<path d="m8 12 3 3 5-6" />
+			</svg>
+			<div>
+				<strong id="status-title"></strong>
+				<p id="status-detail"></p>
+			</div>
+		</div>
+		<textarea id="message" readonly aria-label="Nội dung liên kết" hidden></textarea>
+		<a id="open" href="__BOT_URL__" rel="noreferrer" hidden>Mở Zalo Bot</a>
+	</main>
+	<script nonce="__NONCE__">
+		const code = location.hash.slice(1);
+		history.replaceState(null, "", location.pathname);
+		const button = document.querySelector("#confirm"),
+			status = document.querySelector("#status"),
+			message = document.querySelector("#message"),
+			open = document.querySelector("#open");
+		function notice(title, detail, tone = "success") {
+			status.dataset.tone = tone;
+			status.hidden = false;
+			document.querySelector("#status-title").textContent = title;
+			document.querySelector("#status-detail").textContent = detail;
+		}
+		if (/^FG-[A-F0-9]{12}$/.test(code)) {
+			message.value = "Xác nhận " + code;
+			button.onclick = async () => {
+				try {
+					await navigator.clipboard.writeText(message.value);
+					notice("Đã sao chép", "Hãy dán và gửi nội dung vào Bot Fall Guard để hoàn tất liên kết.");
+					open.hidden = false;
+					button.textContent = "Sao chép lại";
+					setTimeout(() => {
+						location.href = "__BOT_URL__";
+					}, 700);
+				} catch {
+					message.hidden = false;
+					message.focus();
+					message.select();
+					open.hidden = false;
+					notice(
+						"Sao chép nội dung",
+						"Sao chép nội dung bên dưới, rồi dán và gửi cho bot.",
+						"warning",
+					);
+				}
+			};
+		} else {
+			notice("QR không hợp lệ", "Tạo QR mới trong FallGuard.", "warning");
+			button.disabled = true;
+		}
+	</script>
+</html>

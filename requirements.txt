@@ -1,0 +1,5 @@
+opencv-python>=4.10,<5
+numpy>=1.26,<3
+Pillow>=9.2
+python-dotenv>=1.0,<2
+aiohttp>=3.10,<4

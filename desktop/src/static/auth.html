@@ -1,0 +1,10 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000"><title>FallGuard · Đăng nhập</title><link rel="icon" href="/static/fallguard-icon.svg"><link rel="stylesheet" href="/static/auth.css"><script src="/static/auth.js" defer></script></head>
+<body class="auth-page">
+<div class="splash" id="splash" role="status" aria-label="Đang tải FallGuard"><img src="/static/fallguard-mark.svg" alt="FallGuard"><div class="load-track"><i></i></div><p id="splash-error" hidden></p></div>
+<main class="auth-card" id="auth-card" hidden>
+  <header class="auth-heading"><img class="auth-logo" src="/static/fallguard-mark.svg" alt=""><p class="eyebrow">FALLGUARD</p><h1 id="auth-title">Chào mừng trở lại.</h1></header>
+  <form id="login-form"><label for="access-key">Access Key</label><div class="key-input"><input id="access-key" name="access-key" type="text" autocomplete="off" spellcheck="false" placeholder="FGK_…" required maxlength="47"><button id="login-btn" type="submit">Đăng nhập</button></div></form>
+  <div id="register-panel" hidden><button class="glass-action" id="create-key">Tạo Access Key <span>＋</span></button></div>
+  <form id="created-panel" hidden><label for="created-key">Access Key</label><div class="key-input"><input id="created-key" type="text" readonly autocomplete="off" spellcheck="false" aria-label="Access Key mới"><button type="button" class="copy-key" id="copy-key" aria-label="Sao chép Access Key" title="Sao chép Access Key"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></svg></button><button id="continue-btn" type="submit" disabled>Đăng nhập</button></div><label class="saved-check"><input id="saved-key" type="checkbox"> Tôi đã lưu Access Key ở nơi an toàn</label></form>
+  <p id="auth-status" role="status" aria-live="polite"></p><button class="text-button" id="switch-mode">Chưa có key? <b>Đăng ký</b></button>
+</main></body></html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FallGuard</title>
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="/favicon.ico" sizes="16x16 20x20 24x24 32x32 40x40 48x48 64x64 128x128 256x256">
+<link rel="icon" href="/static/fallguard-icon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/static/auth.css">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/pc-parity.css">
+</head>
+<body data-tab="cameras">
+<div class="splash" id="splash" role="status" aria-label="Loading FallGuard"><img src="/static/fallguard-mark.svg" alt="FallGuard"><div class="load-track"><i></i></div><p id="splash-error" hidden></p></div>
+<header class="topbar">
+  <div class="brand"><img class="brand-mark" src="/static/fallguard-mark.svg" alt="" aria-hidden="true" width="24" height="24">FallGuard</div>
+  <div class="topbar-status" id="health">
+    <span class="status-group" id="cam-health-group">
+      <span class="health-dot ok" id="cam-dot"></span>
+      <span id="cam-status-text">Camera: Trực tiếp</span>
+    </span>
+    <span class="status-sep">·</span>
+    <span class="status-group" id="ai-health-group">
+      <span class="health-dot bad" id="ai-dot"></span>
+      <span id="health-text">AI: Đang offline</span>
+    </span>
+  </div>
+  <div class="topbar-actions">
+    <button class="chip engine-btn stopped" id="engine-btn" onclick="toggleEngine()">Bật AI</button>
+    <button class="chip settings-btn" id="settings-btn" onclick="openSettingsModal()" title="Cài đặt hệ thống" aria-label="Cài đặt">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      <span>Cài đặt</span>
+    </button>
+    <div class="account-control">
+      <button class="chip" id="account-button" aria-haspopup="dialog" aria-expanded="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Tài khoản</span></button>
+      <div class="account-menu" id="account-menu" role="dialog" aria-labelledby="account-menu-title" hidden>
+        <div class="account-profile"><div class="account-avatar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></div><div><strong id="account-menu-title">Tài khoản</strong><p id="account-key-hint"></p></div></div>
+        <div class="account-divider"></div>
+        <button id="account-logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 5H4v14h5M10 12h10m-4-4 4 4-4 4"/></svg><span>Đăng xuất</span></button>
+        <button class="danger" id="account-revoke"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m6 18 12-12"/></svg><span>Thu hồi Access Key</span></button>
+        <div id="account-confirm" hidden><div class="account-divider"></div><p class="account-confirm-copy">Key sẽ không dùng được nữa và mọi phiên sẽ đăng xuất.</p><div class="account-confirm-actions"><button id="account-cancel">Hủy</button><button class="danger" id="account-confirm-revoke">Thu hồi</button></div></div>
+        <p id="account-message" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+  <time class="topbar-clock" id="clock" aria-label="Đồng hồ hệ thống">--:--:--</time>
+</header>
+
+<main class="cockpit">
+  <aside class="rail-left">
+    <div class="panel"><div class="panel-title"><span>Camera</span><button class="chip add-cam-btn" onclick="openScanModal()" title="Thêm camera mới" aria-label="Thêm camera" style="padding:2px 8px;font-size:11px">+ Thêm</button></div>
+      <div class="camera-list" id="camera-list"><div class="empty-state">Chưa có camera nào được cấu hình</div></div></div>
+    <div class="panel"><div class="panel-title"><span>Video test</span><button class="chip add-cam-btn" id="upload-video-btn" onclick="document.getElementById('video-file-input').click()" aria-label="Tải video test lên">+ Thêm</button></div>
+      <input id="video-file-input" type="file" accept="video/*,.mkv,.avi,.m4v" multiple hidden onchange="uploadTestVideos(this)">
+      <div class="camera-list" id="video-list"><div class="empty-state">Chưa có video test</div></div></div>
+    <div class="panel"><div class="panel-title">Chế độ xem</div>
+      <div class="controls">
+        <div class="view-switch" id="view-switch" role="group" aria-label="Chế độ xem camera">
+          <button class="chip" data-view="grid">Lưới</button>
+          <button class="chip active" data-view="single">Đơn</button></div></div></div>
+  </aside>
+  <section class="video-center">
+    <div class="camera-grid single" id="camera-grid"><div class="empty-state connect-state"><button class="connect-btn" onclick="openScanModal()">Kết nối camera</button></div></div>
+  </section>
+  <aside class="rail-right toolbox">
+    <div class="panel"><div class="panel-title">Thông báo <span class="count" id="incident-count">0</span></div>
+      <div id="toast" role="status" aria-live="polite" hidden></div>
+      <div class="alert-banner" id="alert-banner" hidden>⚠️ PHÁT HIỆN NGÃ — CẦN XÁC NHẬN!</div>
+      <div class="incident-feed" id="incident-feed"></div></div>
+    <div class="panel"><div class="panel-title">Nhật ký</div>
+      <div class="activity-log" id="activity-log"></div></div>
+  </aside>
+</main>
+
+<nav class="bottom-nav" aria-label="Điều hướng chính">
+  <button class="nav-item active" data-tab="cameras" aria-selected="true" aria-label="Chuyển sang tab Camera">Camera</button>
+  <button class="nav-item" data-tab="incidents" aria-selected="false" aria-label="Chuyển sang tab Thông báo">Thông báo <span class="count nav-count" id="nav-incident-count">0</span></button>
+</nav>
+
+<div class="modal-overlay" id="scan-modal" hidden onclick="if(event.target===this)closeScanModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="scan-modal-title">
+    <div class="modal-head"><span id="scan-modal-title">Kết nối camera</span>
+      <button class="modal-close" onclick="closeScanModal()" aria-label="Đóng">✕</button></div>
+    <div class="modal-body">
+      <div class="connection-tabs" role="tablist" aria-label="Kiểu kết nối camera">
+        <button class="chip active" id="connection-lan-tab" role="tab" aria-selected="true" onclick="switchConnectionTab('lan')">Mạng LAN</button>
+        <button class="chip" id="connection-imou-tab" role="tab" aria-selected="false" onclick="switchConnectionTab('imou')">Quét QR</button>
+      </div>
+      <div id="connection-lan">
+      <button class="connect-btn" id="scan-btn" onclick="startScan()">Quét mạng LAN</button>
+      <div id="scan-results"></div>
+      <div class="manual-fields">
+        <div class="field-label" id="selected-host-label">Chưa chọn camera</div>
+        <input id="cam-pass" type="text" placeholder="Mật khẩu / Safety Code" autocomplete="off" spellcheck="false">
+        <label class="password-visibility" id="cam-remote-option"><input type="checkbox" id="cam-enable-remote" onchange="updateCameraConnectButton()">Kết nối từ xa luôn</label>
+        <input id="cam-serial" placeholder="S/N camera" maxlength="32" autocomplete="off" spellcheck="false" hidden>
+        <p id="camera-existing-note" class="form-hint" hidden>Camera đã có trong danh sách. Kiểm tra không thay đổi thông tin đang lưu.</p>
+        <button class="connect-btn" id="add-cam-btn" onclick="addSelectedCamera()">Thêm camera</button>
+      </div>
+      </div>
+      <div id="connection-imou" hidden></div>
+      <div id="connection-result" class="form-result" role="status" aria-live="polite" hidden></div>
+    </div>
+  </div>
+</div>
+                           
+<div class="modal-overlay" id="delete-modal" hidden onclick="if(event.target===this)closeDeleteModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-head"><span id="delete-modal-title">Xác nhận xóa camera</span><button class="modal-close" onclick="closeDeleteModal()" aria-label="Đóng">×</button></div>
+    <div class="modal-detail">
+      <strong id="del-cam-name">—</strong>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeDeleteModal()">Hủy</button>
+      <button class="btn-danger" id="delete-confirm-btn" onclick="submitDeleteModal()">Xóa camera</button>
+    </div>
+  </div>
+</div>
+
+                             
+<div class="modal-overlay" id="rename-modal" hidden onclick="if(event.target===this)closeRenameModal()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rename-modal-title">
+    <div class="modal-head">
+      <span id="rename-modal-title">Đổi tên camera</span>
+      <button class="modal-close" onclick="closeRenameModal()" aria-label="Đóng">✕</button>
+    </div>
+    <div class="field-label" style="margin-bottom:6px">Tên hiển thị</div>
+    <input id="rename-cam-input" class="modal-input" placeholder="Ví dụ: Phòng khách, Sân trước..." autocomplete="off">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeRenameModal()">Hủy</button>
+      <button class="btn-primary" onclick="submitRenameModal()">Lưu thay đổi</button>
+    </div>
+  </div>
+</div>
+
+                                             
+<div class="modal-overlay" id="settings-modal" hidden onclick="if(event.target===this)closeSettingsModal()">
+  <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+                   
+    <div class="settings-header">
+      <div class="settings-title-group">
+        <div class="settings-header-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </div>
+        <div class="settings-title" id="settings-modal-title">Cài đặt hệ thống</div>
+      </div>
+      <button class="modal-close" onclick="closeSettingsModal()" aria-label="Đóng">✕</button>
+    </div>
+
+                 
+    <div class="settings-body">
+                                 
+      <aside class="settings-sidebar">
+        <button type="button" class="settings-tab-btn active" data-tab="ai" onclick="switchSettingsTab('ai')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+          <span>Độ nhạy & AI</span>
+        </button>
+
+        <button type="button" class="settings-tab-btn" data-tab="alerts" onclick="switchSettingsTab('alerts')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+          </svg>
+          <span>Cảnh báo & Khẩn cấp</span>
+        </button>
+
+        <button type="button" class="settings-tab-btn" data-tab="storage" onclick="switchSettingsTab('storage')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>
+          </svg>
+          <span>Cài đặt chất lượng</span>
+        </button>
+
+        <button type="button" class="settings-tab-btn" data-tab="links" onclick="switchSettingsTab('links')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg>
+          <span>Liên kết</span>
+        </button>
+      </aside>
+
+                           
+      <main class="settings-content">
+                                     
+        <div class="settings-pane active" id="pane-ai">
+          <div id="ai-settings-status" class="ai-settings-status" role="status" aria-live="polite" hidden></div>
+          <div class="settings-section">
+            <div class="setting-card">
+              <div class="toggle-row">
+                <span class="toggle-title">Cảnh báo khi nằm</span>
+                <label class="switch">
+                  <input type="checkbox" id="alert-on-lying" aria-label="Cảnh báo khi nằm">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+              <div class="slider-ticks">Báo ngay, kể cả trên ghế hoặc giường.</div>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-title">Thời gian xác minh ngã</div>
+            <div class="setting-card">
+              <div class="slider-header">
+                <span>Ngưỡng thời gian xác nhận:</span>
+                <span class="slider-badge" id="verify-time-display">1.5 giây</span>
+              </div>
+              <input type="range" class="settings-range" id="verify-time-slider" min="0" max="2.5" step="0.1" value="1.5" oninput="updateVerifyTime(this.value)" aria-label="Thời gian xác minh ngã">
+              <div class="slider-ticks">
+                <span>0s (Báo ngay)</span>
+                <span>1.5s (Tiêu chuẩn)</span>
+                <span>2.5s (Chặt chẽ)</span>
+              </div>
+              <div class="preset-chips">
+                <button type="button" class="chip" data-verify="0" onclick="setVerifyPreset(0)">Báo ngay</button>
+                <button type="button" class="chip" data-verify="0.8" onclick="setVerifyPreset(0.8)">0.8s (Nhạy)</button>
+                <button type="button" class="chip active" data-verify="1.5" onclick="setVerifyPreset(1.5)">1.5s</button>
+                <button type="button" class="chip" data-verify="2.5" onclick="setVerifyPreset(2.5)">2.5s (Chặt chẽ)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="section-title">Lớp phủ hình ảnh AI</div>
+            <div class="setting-card">
+              <div class="toggle-row">
+                <span class="toggle-title">Khung xương</span>
+                <label class="switch">
+                  <input type="checkbox" id="overlay-skeleton" aria-label="Hiện khung xương" checked>
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <span class="toggle-title">Khung bao người</span>
+                <label class="switch">
+                  <input type="checkbox" id="overlay-bbox" aria-label="Hiện khung bao người" checked>
+                  <span class="slider round"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <span class="toggle-title">Độ tin cậy nhận diện người</span>
+                <label class="switch">
+                  <input type="checkbox" id="overlay-conf" aria-label="Hiện độ tin cậy nhận diện người">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+                                            
+        <div class="settings-pane" id="pane-alerts">
+
+          <div class="settings-section">
+            <div class="section-title">Danh bạ khẩn cấp (Emergency Contacts)</div>
+            <div class="setting-card">
+              <div class="contact-list" id="contact-list">
+                <div class="contact-empty" id="contact-empty">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <line x1="19" x2="19" y1="8" y2="14"/>
+                    <line x1="22" x2="16" y1="11" y2="11"/>
+                  </svg>
+                  <span>Chưa có liên hệ khẩn cấp nào</span>
+                </div>
+              </div>
+              <div class="add-contact-box">
+                <input class="modal-input" id="new-contact-name" placeholder="Họ và tên..." autocomplete="off">
+                <input class="modal-input" id="new-contact-phone" placeholder="Số điện thoại..." autocomplete="off">
+                <button type="button" class="btn-add-contact" onclick="addContact()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Thêm</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-title">Thông báo trên ứng dụng</div>
+            <div class="setting-card">
+              <div class="toggle-row"><span class="toggle-title">Âm thanh khi phát hiện ngã</span><label class="switch"><input type="checkbox" id="notification-sound" checked><span class="slider round"></span></label></div>
+              <div class="toggle-row"><span class="toggle-title">Thông báo trong ứng dụng</span><label class="switch"><input type="checkbox" id="notification-notices" checked><span class="slider round"></span></label></div>
+            </div>
+          </div>
+        </div>
+
+                                           
+        <div class="settings-pane" id="pane-links">
+          <div class="section-title">Liên kết tài khoản</div>
+          <div class="integration-options">
+            <button type="button" class="integration-option" id="link-zalo" onclick="openZaloLink()"><img class="integration-icon" src="/static/integrations/zalo.svg" alt="" width="30" height="30"><span><strong>Zalo</strong><small id="zalo-link-summary">Liên kết tài khoản</small></span><span aria-hidden="true">›</span></button>
+            <button type="button" class="integration-option" disabled><img class="integration-icon" src="/static/integrations/sms.svg" alt="" width="30" height="30"><span><strong>SMS</strong><small>Chưa hỗ trợ</small></span></button>
+            <button type="button" class="integration-option" disabled><img class="integration-icon" src="/static/integrations/messenger.svg" alt="" width="30" height="30"><span><strong>Messenger</strong><small>Chưa hỗ trợ</small></span></button>
+          </div>
+        </div>
+        <div class="settings-pane" id="pane-storage">
+          <h3 class="section-title">Chất lượng hình ảnh</h3>
+          <div class="quality-options" role="group" aria-label="Chất lượng hình ảnh">
+            <button type="button" class="quality-option" data-quality="low" onclick="chooseQuality('low')"><span>Yếu</span><small>480 px · 30 FPS</small></button>
+            <button type="button" class="quality-option" data-quality="balanced" onclick="chooseQuality('balanced')"><span>Bình thường</span><small>640 px · 30 FPS</small></button>
+            <button type="button" class="quality-option" data-quality="high" onclick="chooseQuality('high')"><span>Cao</span><small>960 px · 30 FPS</small></button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+    <div id="settings-status" class="settings-status" role="status" aria-live="polite" hidden></div>
+
+                           
+    <div class="settings-footer">
+      <button type="button" class="btn-ghost" id="settings-reset-btn" onclick="resetDefaultSettings()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <span>Đặt lại mặc định</span>
+      </button>
+      <div class="footer-actions-right">
+        <button type="button" class="btn-secondary" onclick="closeSettingsModal()">Đóng</button>
+        <button type="button" class="btn-primary" id="settings-save-btn" onclick="saveSettingsUI()" disabled>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span id="settings-save-label">Lưu cài đặt</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="video-options-menu" class="video-options-menu" role="menu" aria-label="Tùy chọn video" hidden></div>
+<div class="modal-overlay zalo-overlay" id="zalo-link-modal" hidden onclick="if(event.target===this)closeZaloLink()">
+  <div class="zalo-link-dialog" role="dialog" aria-modal="true" aria-labelledby="zalo-link-title">
+    <div class="zalo-link-heading"><h2 id="zalo-link-title">Liên kết Zalo</h2><button type="button" class="modal-close" onclick="closeZaloLink()" aria-label="Đóng liên kết Zalo">×</button></div>
+    <div id="zalo-link-body" aria-live="polite"><p>Đang tải…</p></div>
+    <p class="form-hint" id="zalo-link-status" role="status"></p>
+  </div>
+</div>
+<script src="/static/auth.js" defer></script>
+<script src="/static/app.js" defer></script>
+<script src="/static/media.js" defer></script>
+<script src="/static/connections.js" defer></script>
+<script src="/static/settings.js" defer></script>
+</body>
+</html>

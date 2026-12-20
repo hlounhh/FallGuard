@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340">
+<title>FallGuard · Camera IP, phân tích tư thế và cảnh báo</title>
+<defs>
+<linearGradient id="bg" x2="1" y2=".25"><stop stop-color="#08111c"/><stop offset="1" stop-color="#112c37"/></linearGradient>
+<pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" stroke="#88e9dd" opacity=".09" fill="none"/></pattern>
+</defs>
+<rect width="1200" height="340" rx="22" fill="url(#bg)"/>
+<rect x="590" width="610" height="340" rx="22" fill="url(#grid)"/>
+<g transform="translate(43 65) scale(.75)">
+  <g fill="#fff" transform="translate(-6.4 -4.2) scale(1.1)">
+    <path fill-rule="evenodd" d="M64 11C77 20 90 24 104 25V62C104 83 88 100 64 113C40 97 24 82 24 62V25C40 24 51 20 64 11ZM64 17C51 25 38 28 29 29V62C29 80 43 95 64 107C86 93 99 79 99 62V29C85 28 76 24 64 17Z"/>
+    <path fill-rule="evenodd" d="M64 21C74 27 84 30 95 32V62C95 77 82 91 64 102C46 90 33 77 33 62V32C45 30 55 26 64 21ZM47 43H53L56 39C57 37.5 58 37 60 37H69C71 37 72 38 73 39.5L75 43H81C84.3 43 87 45.7 87 49V70C87 73.3 84.3 76 81 76H47C43.7 76 41 73.3 41 70V49C41 45.7 43.7 43 47 43Z"/>
+    <circle cx="64" cy="60" r="10.2" fill="none" stroke="#fff" stroke-width="3.4"/>
+    <rect x="75.5" y="46.6" width="7.5" height="3.7" rx="1.4"/>
+  </g>
+</g>
+<g font-family="Arial, sans-serif">
+<text x="150" y="140" font-size="84" font-weight="700" letter-spacing="-4" fill="white">FallGuard</text>
+<text x="55" y="202" font-size="29" fill="#dcecf3">Phát hiện té ngã qua camera gia đình</text>
+<path d="M56 249h40" stroke="#5eead4" stroke-width="4"/>
+<text x="112" y="255" font-size="17" fill="#8be8d6" letter-spacing="3">WINDOWS  /  WEB  /  GPU</text>
+<path d="M629 90V45h45m440 0h45v45m0 162v45h-45m-440 0h-45v-45" fill="none" stroke="#92b3bc" stroke-width="3"/>
+<path d="M666 262h456" fill="none" stroke="#79969f" stroke-width="2" stroke-dasharray="5 6"/>
+<g stroke="#64eed4" stroke-linejoin="round" stroke-linecap="round" fill="#64eed4"><polyline fill="none" stroke-width="5" points="723,86 722,116 702,122 689,160 696,188"/><polyline fill="none" stroke-width="5" points="722,116 742,122 759,150 752,176"/><polyline fill="none" stroke-width="5" points="722,116 723,181 706,219 700,255"/><polyline fill="none" stroke-width="5" points="723,181 743,218 754,255"/><circle cx="723" cy="86" r="15"/><circle cx="722" cy="116" r="5"/><circle cx="702" cy="122" r="5"/><circle cx="689" cy="160" r="5"/><circle cx="696" cy="188" r="5"/><circle cx="742" cy="122" r="5"/><circle cx="759" cy="150" r="5"/><circle cx="752" cy="176" r="5"/><circle cx="723" cy="181" r="5"/><circle cx="706" cy="219" r="5"/><circle cx="700" cy="255" r="5"/><circle cx="743" cy="218" r="5"/><circle cx="754" cy="255" r="5"/></g><g stroke="#88b5c6" stroke-linejoin="round" stroke-linecap="round" fill="#88b5c6"><polyline fill="none" stroke-width="5" points="889,134 870,157 851,146 818,153 795,173"/><polyline fill="none" stroke-width="5" points="870,157 883,172 909,197 930,198"/><polyline fill="none" stroke-width="5" points="870,157 827,192 862,216 845,255"/><polyline fill="none" stroke-width="5" points="827,192 810,224 788,255"/><circle cx="889" cy="134" r="15"/><circle cx="870" cy="157" r="5"/><circle cx="851" cy="146" r="5"/><circle cx="818" cy="153" r="5"/><circle cx="795" cy="173" r="5"/><circle cx="883" cy="172" r="5"/><circle cx="909" cy="197" r="5"/><circle cx="930" cy="198" r="5"/><circle cx="827" cy="192" r="5"/><circle cx="862" cy="216" r="5"/><circle cx="845" cy="255" r="5"/><circle cx="810" cy="224" r="5"/><circle cx="788" cy="255" r="5"/></g><g stroke="#ff776d" stroke-linejoin="round" stroke-linecap="round" fill="#ff776d"><polyline fill="none" stroke-width="5" points="1097,235 1068,239 1066,222 1032,215 1006,226"/><polyline fill="none" stroke-width="5" points="1068,239 1066,251 1031,254 1006,252"/><polyline fill="none" stroke-width="5" points="1068,239 1015,241 976,221 936,244"/><polyline fill="none" stroke-width="5" points="1015,241 978,249 938,254"/><circle cx="1097" cy="235" r="15"/><circle cx="1068" cy="239" r="5"/><circle cx="1066" cy="222" r="5"/><circle cx="1032" cy="215" r="5"/><circle cx="1006" cy="226" r="5"/><circle cx="1066" cy="251" r="5"/><circle cx="1031" cy="254" r="5"/><circle cx="1006" cy="252" r="5"/><circle cx="1015" cy="241" r="5"/><circle cx="976" cy="221" r="5"/><circle cx="936" cy="244" r="5"/><circle cx="978" cy="249" r="5"/><circle cx="938" cy="254" r="5"/></g><g stroke="#ff776d" fill="none" stroke-width="3"><rect x="918" y="196" width="212" height="80" rx="6"/><path d="M1083 176v-13m14 17 10-11m-39 11-10-11"/></g></g></svg>
