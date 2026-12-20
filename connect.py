@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent
 APP = 'http://127.0.0.1:8080'
 BUNDLE = ROOT / 'gpu/gpu-runtime.zip'
 WEB_AGENT = ROOT / 'cloud/web_gpu_agent.py'
-BUNDLE_SHA256 = '784f2711743d6ad56906119c59fe35445438ea25220a4118e3f5f717a24d9065'
+BUNDLE_SHA256 = '76c442768b0ffea20c8b50cae8c02ee20d92e92c46e1fa3f0ec4b097df1ef77f'
 PAIR_URL = re.compile(r'https://sb-[a-z0-9]+\.sb\.molab\.run/?', re.I)
 PAIR_TOKEN = re.compile(r'(?:--token\s+|\bMARIMO_TOKEN\s*=\s*)[\x60\x22\x27]*([A-Za-z0-9_-]{32,256})(?![A-Za-z0-9_-])')
 PAIR_NOTEBOOK = re.compile(r'(?:^\s*Notebook:\s*|--notebook\s+)[\x60\x22\x27]*(nb-[A-Za-z0-9_-]{1,128})(?![A-Za-z0-9_-])', re.M)

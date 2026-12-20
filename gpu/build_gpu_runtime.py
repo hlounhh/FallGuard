@@ -26,7 +26,6 @@ def build(root=ROOT):
         for node in ast.walk(ast.parse(data)):
             if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith('ai.'):
                 pending.append(node.module.replace('.', '/') + '.py')
-    files['ai/__init__.py'] = b'"""Pinned production GPU runtime."""\n'
     files['restore_gpu_models.py'] = (root / 'gpu/restore_gpu_models.py').read_text(
         encoding='utf-8').encode('utf-8')
     files['gpu_supervisor.py'] = (root / 'gpu/gpu_supervisor.py').read_bytes()

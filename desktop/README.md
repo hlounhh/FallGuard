@@ -1,87 +1,79 @@
-# FallGuard — native Windows app in Rust
+<div align="center">
 
-Open **`FallGuard.exe` in the project root**. It opens a Windows application
-window; no browser or WebView is used. All dashboard widgets, settings, lists,
-dialogs, playback controls and image rendering are implemented in Rust with
-egui/eframe and OpenGL. Windows Media Foundation decodes processed MP4 videos
-directly into Rust image textures, including pause, seek and looping.
-Each tile also has speed, mute, full-screen and export controls. Rodio handles
-video audio inside the native process; videos start muted.
+<img src="assets/fallguard-logo.png" width="76" alt="FallGuard">
 
-The layout follows the existing dashboard: camera/video lists on the left,
-video in the center, alerts/log on the right, with the same saved GPU settings.
-Lists scroll after three entries with hidden scroll bars. Existing processed
-videos are played as stored and are never reprocessed by the native UI.
-Single view centers a fitted 16:9 image on both axes. Grid view includes all
-cameras and videos, using three columns above four sources. Each video retains
-its decoder, poster, playback position and controls when switching views. Grid
-view plays all ready videos concurrently; focusing a tile never pauses another.
-Each tile can be paused independently. Single view pauses hidden videos, and
-returning to grid resumes all ready videos at their existing positions.
+# FallGuard cho Windows
 
-Playback prefers a hardware Direct3D 11 Media Foundation device and advanced
-video processing, with software compatibility fallbacks. Grid output is capped
-at 512x288 / 20 fps while single/full-screen output can use up to 1920x1080 /
-30 fps, preserving aspect ratio and existing playback position. The UI consumes
-the latest frames on a shared 30 fps render cadence; late frames are skipped
-and paused decoders block on controls rather than polling. RGB pixels are
-converted directly into opaque textures without an intermediate RGBA image.
-Camera previews use the same size/frame-rate budget and JPEG decoder scaling;
-hidden camera previews are not fetched. This only changes display work, not
-the full camera stream used by the inference worker or stored result files.
+![Windows](https://img.shields.io/badge/Windows-x64-2563eb?style=flat-square)
+![Rust](https://img.shields.io/badge/Rust-egui-f97316?style=flat-square&logo=rust)
+![Video](https://img.shields.io/badge/Video-Media_Foundation-087e73?style=flat-square)
 
-Camera connection opens with an automatic LAN scan, selectable RTSP addresses
-and credential fields. Settings use the same three-page structure as the web
-reference, with a fixed header/footer and scrolling page content. AI settings
-continue to use the relay API and its GPU acknowledgement. Alert/contact and
-storage preferences persist locally. These preferences do not add a new
-event-recording or automatic notification service. Telegram UI, credentials
-and test-message handling have been removed. Legacy settings still load and
-preserve contacts; removed channel fields are omitted on the next save. Storage usage is
-measured from actual files; clearing previews does not remove uploaded videos.
+[**Tải bản Windows**](https://github.com/hlounhh/FallGuard/releases/latest) · [Cài đặt](../README.md#windows) · [Kết nối GPU](../README.md#gpu) · [Logo và icon](assets/)
 
-## Build
+</div>
+
+## Bắt đầu theo dõi
+
+| ① Chọn nguồn | ② Xem hình | ③ Bật AI |
+| --- | --- | --- |
+| Vào **Camera → Thêm** để quét LAN hoặc quét QR. | Chọn **Đơn** để xem một nguồn, **Lưới** để quan sát nhiều nguồn. | Kiểm tra trạng thái AI và xem sự cố tại **Thông báo**. |
+
+> [!TIP]
+> Để xem lại một tình huống, chọn **Video test → Thêm**. Với video đã xử lý, bạn có thể tua, đổi tốc độ và xem lại kết quả đã lưu.
+
+## Hình ảnh đi đâu?
+
+```mermaid
+flowchart LR
+  A[Camera LAN] --> B[Ứng dụng Windows]
+  R[Bridge từ xa] --> B
+  V[Video đã xử lý] --> M[Media Foundation]
+  M --> B
+  B <-->|Relay| G[GPU]
+  B --> U[Khung hình · egui]
+  B --> N[Thông báo]
+  classDef focus fill:#103d3a,stroke:#5eead4,color:#fff
+  classDef event fill:#50242b,stroke:#ff776d,color:#fff
+  class B,U focus
+  class N event
+```
+
+Ứng dụng ưu tiên khung hình mới khi hiển thị. Cài đặt chất lượng thay đổi ảnh xem trước. Luồng đưa vào AI được xử lý riêng.
+
+## Build từ mã nguồn
+
+Chạy từ thư mục gốc của repo sau khi [chuẩn bị Python và cấu hình đăng nhập](../README.md#windows). Rust cần `windres` với MinGW hoặc `rc.exe` với MSVC.
 
 ```powershell
-cargo build --release --manifest-path desktop/Cargo.toml
+cargo build --release --locked --manifest-path desktop/Cargo.toml
 Copy-Item desktop/target/release/fallguard-desktop.exe FallGuard.exe
+.\FallGuard.exe
 ```
 
-The executable finds the project through its location, so it can be opened from
-Explorer without setting a terminal working directory. Keep it alongside this
-project's `data`, `.venv`, `.env` and backend files. This development build is not
-a standalone installer or a bundle for copying to a different computer.
+Giữ EXE cạnh `main.py`, `cloud_relay.py`, `.env` và `.venv`. Khi mở lần thứ hai, ứng dụng đưa cửa sổ đang chạy lên trước.
 
-The existing Rust/Axum service runs in the application's background runtime.
-The existing Python camera/relay helpers and remote CUDA worker remain the AI
-transport/inference layer. The app starts the local relay if it is absent and
-reuses an existing one. The Cloudflare tunnel and remote GPU session still need
-to be available. Existing camera credentials and data are reused.
-The local camera catalog is authoritative after it has been configured; cloud
-bootstrap is used only for an empty catalog, so older cloud IPs cannot replace a
-camera address repaired on the local network.
+<details>
+<summary><strong>Chẩn đoán khi mất hình hoặc AI ngoại tuyến</strong></summary>
 
-Closing the native window stops a backend owned by that window. Windows Job
-Objects own camera subprocess trees, including virtualenv launchers, to avoid
-orphan readers. Reopening the exe focuses an already-open FallGuard window.
+| Dấu hiệu | Kiểm tra trước |
+| --- | --- |
+| Không đăng nhập được | Kiểm tra `SUPABASE_URL` và [dịch vụ xác thực](../supabase/functions/fallguard-identity/). |
+| Camera từ xa chưa có hình | Kiểm tra [Bridge](../bridge/README.md) và mật khẩu hiện tại của camera. |
+| Có hình nhưng AI ngoại tuyến | Kiểm tra relay Python và [phiên GPU](../README.md#gpu). |
 
-For backend-only development, run `fallguard-desktop.exe --headless`.
-The browser dashboard endpoints remain available for diagnostics.
+Chạy `.\FallGuard.exe --headless` để chỉ mở dịch vụ nền. Dùng `--telemetry <đường-dẫn-JSON>` để ghi thông tin phát hình. Thư mục đích cần tồn tại.
 
-## Verification
+</details>
 
-```powershell
-cargo test --manifest-path desktop/Cargo.toml
-$env:FG_TEST_VIDEO = (Resolve-Path data/videos/<id>/result.mp4).Path
-cargo test --manifest-path desktop/Cargo.toml native_video_decodes -- --ignored
-```
+<details>
+<summary><strong>Tìm nhanh trong mã nguồn</strong></summary>
 
-`--smoke-test --screenshot <absolute-path.png>` opens the native window, plays a
-ready video, exports its rendered image plus a JSON report, then closes.
-`--settings-preview` opens the settings dialog for visual QA.
-`--grid-preview`, `--camera-preview`, `--scan-preview`,
-`--settings-alerts-preview` and `--settings-storage-preview` select other smoke
-test views. Smoke runs do not overwrite saved window or source preferences.
-`--grid-preview` also selects grid on normal startup. `--telemetry <existing-dir/file.json>`
-writes local playback diagnostics once per second, including mode, per-video
-position/frame counts, output size and decoder path, for reproducible profiling.
+| Tác vụ | Tệp |
+| --- | --- |
+| Bố cục và tương tác | [ui.rs](src/native/ui.rs) · [layout.rs](src/native/layout.rs) |
+| Giải mã video và âm thanh | [media.rs](src/native/media.rs) |
+| Nhận luồng camera | [streams.rs](src/streams.rs) · [bridge.rs](src/bridge.rs) |
+| Gửi cảnh báo | [alerts.rs](src/cloud_hub/alerts.rs) |
+| Quản lý tiến trình Python | [process_job.rs](src/process_job.rs) |
+
+</details>
